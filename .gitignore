@@ -1,0 +1,32 @@
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Node / Tauri
+node_modules/
+dist/
+.vite/
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+keystore.properties
+push.properties
+google-services.json
+*firebase-adminsdk*.json
+*firebase-sa*.json
+scripts/publish-apk.sh
+*.iml
+.idea/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*.swp
+*~

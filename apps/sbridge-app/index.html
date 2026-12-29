@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SBridge</title>
+  </head>
+  <body data-active-tab="control">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="header-top">
+          <div class="brand">
+            <img src="/logo.png" alt="Logo de SBridge" class="brand-logo" />
+            <h1>SBridge</h1>
+          </div>
+          <div class="item-actions header-actions">
+            <button id="autostart-btn" class="btn hidden" type="button">Inicio auto: OFF</button>
+            <button id="notif-access-btn" class="btn hidden">Acceso notif.</button>
+            <button id="battery-opt-btn" class="btn hidden">Batería</button>
+            <button id="device-info-btn" class="btn icon-btn" type="button" title="Información del dispositivo" aria-label="Información del dispositivo">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </button>
+            <button id="rename-btn" class="btn icon-btn" type="button" title="Renombrar dispositivo" aria-label="Renombrar dispositivo">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </button>
+            <span id="fingerprint-badge" class="badge">----</span>
+          </div>
+        </div>
+        <div id="rename-box" class="item-actions hidden" style="margin-top: 4px;">
+          <input id="rename-input" type="text" placeholder="Nombre del dispositivo" style="flex: 1;" />
+          <button id="rename-save-btn" class="btn primary">Guardar</button>
+          <button id="rename-cancel-btn" class="btn">Cancelar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+
+      <section id="share-banner" class="card hidden" style="border-color: var(--accent);">
+        <div class="section-header">
+          <h2 id="share-title">Archivos para compartir</h2>
+          <button id="share-cancel-btn" class="btn">Cancelar</button>
+        </div>
+        <p id="share-files-desc" class="muted">Elige un dispositivo y pulsa "Enviar".</p>
+      </section>
+
+      <section id="device-control-card" class="card hero-carousel-card" data-tab="control">
+        <div class="section-header">
+          <div>
+            <h2>Dispositivo activo</h2>
+            <p class="muted hero-subtitle">Las acciones se aplicarán al dispositivo que selecciones.</p>
+          </div>
+          <span id="carousel-counter" class="badge">0 / 0</span>
+        </div>
+
+        <p id="device-picker-empty" class="muted carousel-empty hidden">Sin dispositivos vinculados. Empareja uno en la pestaña <strong>Equipos</strong>.</p>
+
+        <div id="device-control-panel" class="device-control-panel hidden">
+          <div class="device-control-summary">
+            <button id="device-picker-trigger" class="device-picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Cambiar dispositivo activo">
+              <div class="selected-device-info">
+                <span id="selected-device-dot" class="status-dot" title="Estado de conexión" aria-hidden="true"></span>
+                <strong id="selected-device-name">Dispositivo</strong>
+                <span id="selected-device-default-badge" class="pill-badge badge-default hidden">Principal</span>
+                <span id="selected-device-sync-badge" class="badge hidden">Sync activo</span>
+                <span id="selected-device-platform" class="pill-badge os-icon-badge os-align-right"></span>
+              </div>
+              <svg class="icon-svg device-picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="device-actions-row">
+              <button id="ctrl-default-btn" class="btn device-action-btn" type="button" title="Fijar principal" aria-label="Fijar principal">
+                <svg class="icon-svg icon-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span class="device-action-label">Principal</span>
+              </button>
+              <button id="ctrl-send-files-btn" class="btn device-action-btn" type="button" title="Enviar archivos" aria-label="Enviar archivos">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span class="device-action-label">Enviar</span>
+              </button>
+              <button id="ctrl-unpair-btn" class="btn danger device-action-btn" type="button" title="Desvincular" aria-label="Desvincular">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"></path>
+                  <path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"></path>
+                  <line x1="8" y1="2" x2="8" y2="5"></line>
+                  <line x1="2" y1="8" x2="5" y2="8"></line>
+                  <line x1="16" y1="19" x2="16" y2="22"></line>
+                  <line x1="19" y1="16" x2="22" y2="16"></line>
+                </svg>
+                <span class="device-action-label">Desvincular</span>
+              </button>
+            </div>
+          </div>
+          <p id="ctrl-status" class="muted">Las tarjetas de acciones operan sobre este dispositivo.</p>
+        </div>
+      </section>
+
+      <section id="transfer-card" class="card hidden">
+        <h2>Transferencia</h2>
+        <div class="progress-wrap">
+          <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+        </div>
+        <p id="status-text" class="muted">Listo para enviar o recibir en LAN.</p>
+      </section>
+
+      <div class="dashboard-grid">
+        <div class="grid-col">
+          <section class="card" data-tab="control">
+            <div class="section-header">
+              <h2>Portapapeles compartido</h2>
+              <button id="clipboard-disconnect-btn" class="btn danger hidden">Desconectar</button>
+            </div>
+            <p id="clipboard-target-label" class="muted target-label">Sin dispositivo seleccionado.</p>
+            <p id="clipboard-sync-status" class="muted">Sincronización inactiva.</p>
+            <div class="clipboard-controls">
+              <div class="clipboard-btn-row">
+                <button id="clipboard-send-btn" class="btn btn-inline-icon" type="button" title="Enviar portapapeles" aria-label="Enviar portapapeles">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Enviar</span>
+                </button>
+                <button id="clipboard-sync-btn" class="btn primary btn-inline-icon" type="button" title="Activar sincronización" aria-label="Activar sincronización">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                  </svg>
+                  <span>Sincronizar</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" data-tab="control">
+            <div class="section-header">
+              <h2>Control multimedia</h2>
+              <button id="media-refresh-btn" class="btn icon-btn" type="button" title="Actualizar reproducción actual" aria-label="Actualizar reproducción actual">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+            <p id="media-target-label" class="muted target-label">Sin dispositivo seleccionado.</p>
+            <div id="media-now-playing" class="media-now-playing">
+              <span id="media-np-dot" class="media-np-dot" aria-hidden="true"></span>
+              <img id="media-np-cover" class="media-np-cover hidden" alt="Carátula" />
+              <div class="media-np-text">
+                <strong id="media-np-title">Sin reproducción detectada</strong>
+                <span id="media-np-meta" class="muted"></span>
+              </div>
+            </div>
+            <div id="media-timeline" class="media-timeline hidden">
+              <span id="media-pos-label" class="media-time-label">0:00</span>
+              <input id="media-seek-slider" class="media-seek-slider" type="range" min="0" max="0" value="0" aria-label="Tiempo de reproducción" />
+              <span id="media-dur-label" class="media-time-label">0:00</span>
+            </div>
+            <div class="media-controls">
+              <div class="media-row media-playback-row">
+                <button class="btn media-btn icon-btn" type="button" data-media-action="previous" title="Anterior" aria-label="Anterior">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="19 20 9 12 19 4 19 20" fill="currentColor"></polygon>
+                    <line x1="5" y1="19" x2="5" y2="5"></line>
+                  </svg>
+                </button>
+                <button class="btn primary media-btn icon-btn" type="button" data-media-action="play_pause" title="Reproducir o pausar" aria-label="Reproducir o pausar">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="5 5 13 12 5 19 5 5" fill="currentColor"></polygon>
+                    <line x1="16" y1="5" x2="16" y2="19"></line>
+                    <line x1="20" y1="5" x2="20" y2="19"></line>
+                  </svg>
+                </button>
+                <button class="btn media-btn icon-btn" type="button" data-media-action="next" title="Siguiente" aria-label="Siguiente">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="5 4 15 12 5 20 5 4" fill="currentColor"></polygon>
+                    <line x1="19" y1="5" x2="19" y2="19"></line>
+                  </svg>
+                </button>
+                <button class="btn media-btn icon-btn" type="button" data-media-action="stop" title="Detener" aria-label="Detener">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="6" y="6" width="12" height="12" rx="1"></rect>
+                  </svg>
+                </button>
+              </div>
+              <div class="media-row media-volume-row">
+                <button class="btn media-btn icon-btn" type="button" data-media-action="volume_down" title="Bajar volumen" aria-label="Bajar volumen">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                    <line x1="16" y1="12" x2="22" y2="12"></line>
+                  </svg>
+                </button>
+                <button class="btn media-btn icon-btn" type="button" data-media-action="mute" title="Silenciar" aria-label="Silenciar">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                    <line x1="22" y1="9" x2="16" y2="15"></line>
+                    <line x1="16" y1="9" x2="22" y2="15"></line>
+                  </svg>
+                </button>
+                <button class="btn media-btn icon-btn" type="button" data-media-action="volume_up" title="Subir volumen" aria-label="Subir volumen">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                    <line x1="19" y1="9" x2="19" y2="15"></line>
+                    <line x1="16" y1="12" x2="22" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p id="media-status" class="muted" style="margin-top: 8px;">Controla reproducción y volumen del dispositivo activo.</p>
+          </section>
+
+          <section class="card" data-tab="control">
+            <div class="section-header">
+              <h2>Notificación push</h2>
+              <button id="notif-settings-btn" class="btn secondary btn-icon-only hidden" type="button" title="Ajustes de notificaciones del sistema" aria-label="Ajustes de notificaciones del sistema">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
+            </div>
+            <p id="notif-target-label" class="muted target-label">Sin dispositivo seleccionado.</p>
+            <div class="push-form">
+              <input id="notif-title-input" type="text" placeholder="Título (opcional)" />
+              <textarea id="notif-body-input" rows="2" placeholder="Mensaje de la notificación..."></textarea>
+              <button id="notif-priority-trigger" class="notif-priority-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Prioridad de la notificación" title="Prioridad de la notificación">
+                <span class="notif-priority-trigger-content">
+                  <span id="notif-priority-dot" class="priority-dot priority-normal" aria-hidden="true"></span>
+                  <span id="notif-priority-label">Prioridad normal</span>
+                </span>
+                <svg class="icon-svg device-picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <button id="notif-send-btn" class="btn primary full-width btn-inline-icon" type="button" title="Enviar notificación" aria-label="Enviar notificación">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span>Enviar</span>
+              </button>
+              <p id="notif-status" class="muted notif-status">Envía un aviso personalizado al dispositivo activo.</p>
+            </div>
+          </section>
+
+          <section class="card" data-tab="files">
+            <div class="section-header">
+              <div class="section-title-group">
+                <h2>Archivos recibidos</h2>
+                <button id="files-e2e-info-btn" class="btn icon-btn info-icon-btn mobile-only" type="button" title="Información sobre envío de archivos E2E" aria-label="Información sobre envío de archivos E2E" aria-expanded="false" aria-controls="files-e2e-info-box">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                </button>
+              </div>
+              <button id="refresh-received-btn" class="btn icon-btn" type="button" title="Actualizar archivos recibidos" aria-label="Actualizar archivos recibidos">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="download-dir-row">
+              <svg class="icon-svg download-dir-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span id="download-dir-label" class="muted download-dir-label">Descargas/SBridge</span>
+              <button id="download-dir-change-btn" class="btn icon-btn download-dir-btn" type="button" title="Seleccionar carpeta" aria-label="Seleccionar carpeta">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  <line x1="12" y1="11" x2="12" y2="17"></line>
+                  <line x1="9" y1="14" x2="15" y2="14"></line>
+                </svg>
+              </button>
+            </div>
+            <div id="files-e2e-info-box" class="info-banner mobile-only hidden" role="note">
+              El envío de archivos E2E sin conexión (FCM) solo está disponible cuando configuras tu propio servidor relay con FCM en Ajustes. Mientras tanto, la transferencia P2P en LAN y Tailscale funciona normalmente.
+            </div>
+            <div id="download-dir-edit-box" class="item-actions hidden" style="margin-bottom: 10px; flex-wrap: nowrap;">
+              <input id="download-dir-input" type="text" placeholder="Ruta de carpeta destino" style="flex: 1; min-width: 0;" />
+              <button id="download-dir-save-btn" class="btn primary" type="button">Guardar</button>
+              <button id="download-dir-reset-btn" class="btn" type="button" title="Usar ruta por defecto">Auto</button>
+            </div>
+            <ul id="received-list" class="list">
+              <li class="muted">Sin archivos recibidos.</li>
+            </ul>
+            <div id="received-pagination" class="history-pagination hidden">
+              <button id="received-prev" class="btn icon-btn" type="button" title="Anterior" aria-label="Página anterior">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <div id="received-page-buttons" class="pagination-pages" role="navigation" aria-label="Páginas de archivos recibidos"></div>
+              <button id="received-next" class="btn icon-btn" type="button" title="Siguiente" aria-label="Página siguiente">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div class="grid-col">
+          <section class="card" data-tab="devices">
+            <div class="section-header">
+              <h2>Dispositivos en LAN</h2>
+              <button id="scan-btn" class="btn primary btn-inline-icon" type="button" title="Buscar dispositivos" aria-label="Buscar dispositivos">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span class="btn-label">Buscar</span>
+              </button>
+            </div>
+            <div class="item-actions" style="margin-bottom: 10px;">
+              <input id="manual-addr-input" type="text" placeholder="IP o MagicDNS" style="flex: 1;" />
+              <button id="manual-pair-btn" class="btn btn-inline-icon" type="button" title="Emparejar" aria-label="Emparejar">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>Emparejar</span>
+              </button>
+            </div>
+            <ul id="peers-list" class="list">
+              <li class="muted">Pulsa "Buscar" para descubrir dispositivos cercanos.</li>
+            </ul>
+          </section>
+
+          <section class="card" data-tab="devices">
+            <div class="section-header">
+              <h2>Emparejados</h2>
+              <button id="refresh-trusted-btn" class="btn icon-btn" type="button" title="Actualizar emparejados" aria-label="Actualizar emparejados">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+            <ul id="trusted-list" class="list">
+              <li class="muted">Sin dispositivos emparejados.</li>
+            </ul>
+          </section>
+
+          <section id="updates-card" class="card" data-tab="devices">
+            <div class="section-header">
+              <h2>Actualizaciones</h2>
+              <button id="check-update-btn" class="btn icon-btn" type="button" title="Buscar actualizaciones" aria-label="Buscar actualizaciones">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+            <div id="update-progress-wrap" class="progress-wrap hidden">
+              <div id="update-progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <div class="section-header" style="margin-bottom: 0;">
+              <p id="update-status" class="muted">Origen: GitHub Releases</p>
+              <button id="install-update-btn" class="btn primary hidden">Descargar e instalar</button>
+            </div>
+          </section>
+
+          <section id="pointer-card" class="card hidden" data-tab="pointer">
+            <div class="section-header">
+              <h2>Control de puntero</h2>
+              <button id="pointer-sensitivity-trigger" class="notif-priority-trigger pointer-sensitivity-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Sensibilidad del puntero" title="Sensibilidad del puntero">
+                <span id="pointer-sensitivity-label">1.5x</span>
+                <svg class="icon-svg device-picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+            </div>
+            <p id="pointer-target-label" class="muted target-label">Selecciona una PC (Linux / Windows).</p>
+            <div id="pointer-pad" class="pointer-pad" tabindex="0" role="application" aria-label="Panel táctil para controlar el puntero de la PC">
+              <span class="muted">Toca para clic izquierdo • Toca dos veces y desliza para arrastrar</span>
+            </div>
+            <div class="pointer-btn-row">
+              <button id="pointer-left-btn" class="btn icon-btn" type="button" title="Clic izquierdo" aria-label="Clic izquierdo">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="3" width="12" height="18" rx="6"></rect>
+                  <path d="M6 10h12"></path>
+                  <path d="M12 3v7"></path>
+                  <path d="M6 9a6 6 0 0 1 6-6v7H6z" fill="currentColor" stroke="none"></path>
+                </svg>
+              </button>
+              <button id="pointer-right-btn" class="btn icon-btn" type="button" title="Clic derecho" aria-label="Clic derecho">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="3" width="12" height="18" rx="6"></rect>
+                  <path d="M6 10h12"></path>
+                  <path d="M12 3v7"></path>
+                  <path d="M12 3a6 6 0 0 1 6 6v1h-6z" fill="currentColor" stroke="none"></path>
+                </svg>
+              </button>
+              <button id="pointer-scroll-up-btn" class="btn icon-btn" type="button" title="Desplazar arriba" aria-label="Desplazar arriba">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 19V5"></path>
+                  <path d="m5 12 7-7 7 7"></path>
+                </svg>
+              </button>
+              <button id="pointer-scroll-down-btn" class="btn icon-btn" type="button" title="Desplazar abajo" aria-label="Desplazar abajo">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14"></path>
+                  <path d="m19 12-7 7-7-7"></path>
+                </svg>
+              </button>
+            </div>
+            <p id="pointer-status" class="muted" style="margin-top: 8px;">Disponible para controlar PC Linux o Windows.</p>
+          </section>
+
+          <section id="pointer-empty-mobile" class="card mobile-only hidden" data-tab="pointer">
+            <h2>Control de puntero</h2>
+            <p class="muted" style="margin-top: 6px;">Selecciona una PC con Linux o Windows en la pestaña <strong>Control</strong> para usar el touchpad.</p>
+          </section>
+        </div>
+      </div>
+
+      <section id="clipboard-history-card" class="card history-card" data-tab="history">
+        <div class="section-header">
+          <h2>Historial del portapapeles</h2>
+          <button id="clipboard-history-clear-btn" class="btn danger btn-inline-icon" type="button" title="Limpiar historial" aria-label="Limpiar historial">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span>Limpiar</span>
+          </button>
+        </div>
+        <p id="clipboard-history-status" class="muted">Textos recibidos desde otros dispositivos (10 por página).</p>
+        <ul id="clipboard-history-list" class="list">
+          <li class="muted">Sin textos recibidos todavía.</li>
+        </ul>
+        <div id="clipboard-history-pagination" class="history-pagination hidden">
+          <button id="clipboard-history-prev" class="btn icon-btn" type="button" title="Anterior" aria-label="Página anterior">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <span id="clipboard-history-page-info" class="muted">Página 1 / 1</span>
+          <button id="clipboard-history-next" class="btn icon-btn" type="button" title="Siguiente" aria-label="Página siguiente">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div id="pointer-sensitivity-sheet" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pointer-sensitivity-sheet-title">
+      <div class="modal-card sheet-card">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="section-header" style="margin-bottom: 10px;">
+          <h3 id="pointer-sensitivity-sheet-title" style="margin: 0;">Sensibilidad del puntero</h3>
+          <button id="pointer-sensitivity-close-btn" class="btn icon-btn" type="button" title="Cerrar" aria-label="Cerrar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <ul id="pointer-sensitivity-list" class="list device-picker-list"></ul>
+      </div>
+    </div>
+
+    <div id="notif-priority-sheet" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="notif-priority-sheet-title">
+      <div class="modal-card sheet-card">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="section-header" style="margin-bottom: 10px;">
+          <h3 id="notif-priority-sheet-title" style="margin: 0;">Prioridad de notificación</h3>
+          <button id="notif-priority-close-btn" class="btn icon-btn" type="button" title="Cerrar" aria-label="Cerrar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <ul id="notif-priority-list" class="list device-picker-list"></ul>
+      </div>
+    </div>
+
+    <div id="device-picker-sheet" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="device-picker-sheet-title">
+      <div class="modal-card sheet-card">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="section-header" style="margin-bottom: 10px;">
+          <h3 id="device-picker-sheet-title" style="margin: 0;">Dispositivos vinculados</h3>
+          <button id="device-picker-close-btn" class="btn icon-btn" type="button" title="Cerrar" aria-label="Cerrar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <ul id="device-picker-list" class="list device-picker-list"></ul>
+      </div>
+    </div>
+
+    <div id="history-edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="history-edit-modal-title">
+      <div class="modal-card">
+        <div class="section-header" style="margin-bottom: 10px;">
+          <h3 id="history-edit-modal-title" style="margin: 0;">Editar texto</h3>
+          <button id="history-edit-close-btn" class="btn icon-btn" type="button" title="Cerrar" aria-label="Cerrar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <textarea id="history-edit-textarea" class="history-edit-textarea" rows="8" placeholder="Texto del portapapeles..."></textarea>
+        <div class="item-actions-grid" style="margin-top: 12px;">
+          <button id="history-edit-copy-btn" class="btn primary btn-inline-icon" type="button">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copiar</span>
+          </button>
+          <button id="history-edit-share-btn" class="btn btn-inline-icon" type="button">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Compartir</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="device-info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="device-info-modal-title">
+      <div class="modal-card">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <h3 id="device-info-modal-title" style="margin: 0;">Información del dispositivo</h3>
+          <button id="device-info-close-btn" class="btn icon-btn" type="button" title="Cerrar" aria-label="Cerrar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="device-info" class="device-info-modal-body">Cargando dispositivo...</div>
+        <div class="relay-setting-box" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <div class="section-header" style="margin-bottom: 6px;">
+            <span class="muted" style="font-size: 0.84rem; font-weight: 600;">Relay de notificaciones</span>
+            <button id="push-relay-mode-btn" class="btn" type="button" style="min-height: 36px; padding: 4px 10px; font-size: 0.8rem;">Usar propio</button>
+          </div>
+          <p id="push-relay-status" class="muted" style="font-size: 0.8rem;">Usando servidor oficial (por defecto).</p>
+          <div id="push-relay-custom-box" class="item-actions hidden" style="flex-wrap: nowrap; margin-top: 8px;">
+            <input id="push-relay-input" type="text" placeholder="https://tu-servidor.com/api/sbridge" style="flex: 1; min-width: 0;" />
+            <button id="push-relay-save-btn" class="btn primary" type="button">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="offer-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3 id="offer-title">Solicitud entrante</h3>
+        <p id="offer-desc"></p>
+        <div class="modal-actions">
+          <button id="offer-reject" class="btn">Rechazar</button>
+          <button id="offer-accept" class="btn primary">Aceptar y emparejar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="share-target-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+      <div class="modal-card sheet-card">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="section-header" style="margin-bottom: 6px;">
+          <h3 id="share-modal-title" style="margin: 0;">Compartir contenido</h3>
+          <button id="share-modal-close-btn" class="btn icon-btn" type="button" title="Cerrar" aria-label="Cerrar">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <p id="share-modal-desc" class="muted" style="margin-bottom: 12px; word-break: break-word;"></p>
+        <ul id="share-modal-device-list" class="list device-picker-list" style="margin-bottom: 14px;"></ul>
+        <div class="item-actions-grid">
+          <button id="share-modal-cancel" class="btn" type="button">Cancelar</button>
+          <button id="share-modal-confirm" class="btn primary" type="button">Confirmar y enviar</button>
+        </div>
+      </div>
+    </div>
+
+    <nav id="mobile-tab-bar" class="mobile-tab-bar" aria-label="Navegación principal">
+      <button class="mobile-tab-btn active" type="button" data-tab-target="control" aria-selected="true">
+        <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>Control</span>
+      </button>
+      <button class="mobile-tab-btn" type="button" data-tab-target="files" aria-selected="false">
+        <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <span>Archivos</span>
+      </button>
+      <button class="mobile-tab-btn" type="button" data-tab-target="devices" aria-selected="false">
+        <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="14" height="10" rx="2"></rect>
+          <line x1="6" y1="17" x2="12" y2="17"></line>
+          <rect x="15" y="10" width="7" height="11" rx="1.5"></rect>
+        </svg>
+        <span>Equipos</span>
+      </button>
+      <button class="mobile-tab-btn" type="button" data-tab-target="history" aria-selected="false">
+        <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15 15"></polyline>
+        </svg>
+        <span>Historial</span>
+      </button>
+      <button class="mobile-tab-btn" type="button" data-tab-target="pointer" aria-selected="false">
+        <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="3" width="12" height="18" rx="6"></rect>
+          <line x1="12" y1="7" x2="12" y2="11"></line>
+        </svg>
+        <span>Puntero</span>
+      </button>
+    </nav>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

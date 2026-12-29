@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "linux-desktop": {
+      "command": "npx",
+      "args": ["-y", "@agent-sh/computer-use-linux"]
+    }
+  }
+}

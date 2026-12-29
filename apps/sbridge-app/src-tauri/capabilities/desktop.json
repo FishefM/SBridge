@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop-updater",
+  "description": "Desktop-only updater permissions for SBridge",
+  "windows": ["main"],
+  "platforms": ["linux", "windows", "macOS"],
+  "permissions": [
+    "updater:default"
+  ]
+}

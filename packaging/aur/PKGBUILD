@@ -1,0 +1,21 @@
+# Maintainer: FishefM <https://github.com/FishefM>
+pkgname=sbridge-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Cross-platform LAN/Tailscale file transfer, clipboard sync, notifications and remote control"
+arch=('x86_64')
+url="https://github.com/FishefM/SBridge"
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'libsoup3' 'glib2' 'cairo' 'pango')
+optdepends=(
+  'libayatana-appindicator: system tray icon support'
+  'wl-clipboard: clipboard sync on Wayland'
+)
+provides=('sbridge' 'sbridge-app')
+conflicts=('sbridge')
+source=("https://github.com/FishefM/SBridge/releases/download/v${pkgver}/SBridge_${pkgver}_amd64.deb")
+sha256sums=('7975dec1d818ae2469408a81d7d1e9717b4a68a2bfe9db7f53f77f09241781f9')
+
+package() {
+  tar -xf data.tar.gz -C "${pkgdir}"
+}
